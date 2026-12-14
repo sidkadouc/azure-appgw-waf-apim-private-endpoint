@@ -1,0 +1,45 @@
+# Copy to terraform.tfvars (git-ignored) and replace every value.
+# subscription_id can also be supplied with the ARM_SUBSCRIPTION_ID environment variable.
+
+resource_group_name = "rg-contoso-api-prod"
+location            = "westeurope"
+workload_name       = "contoso-api"
+environment_name    = "prod"
+
+tags = {
+  workload    = "contoso-api"
+  environment = "prod"
+}
+
+network = {
+  vnet_address_prefix            = "10.30.0.0/16"
+  app_gateway_subnet_prefix      = "10.30.0.0/24"
+  private_endpoint_subnet_prefix = "10.30.1.0/27"
+}
+
+# Existing API Management instance (classic tier, not VNet-injected).
+apim_name                = "apim-contoso-prod"
+apim_resource_group_name = "rg-contoso-apim-prod"
+
+# Custom domain already configured on the API Management gateway (Host header + SNI).
+# Leave null to use <apim>.azure-api.net.
+apim_backend_host_name = "api.contoso.com"
+
+# Existing Key Vault (Azure RBAC) holding the listener certificate.
+key_vault_name                = "kv-contoso-prod"
+key_vault_resource_group_name = "rg-contoso-security-prod"
+tls_certificate_name          = "api-contoso-com"
+
+frontend_host_name = "api.contoso.com"
+
+min_capacity = 2
+max_capacity = 10
+
+waf_mode                        = "Prevention"
+default_rule_set_version        = "2.2"
+bot_manager_rule_set_version    = "1.1"
+rate_limit_threshold_per_minute = 1000
+
+log_analytics_workspace_id = "/subscriptions/<subscription-id>/resourceGroups/rg-contoso-monitoring/providers/Microsoft.OperationalInsights/workspaces/log-contoso-prod"
+
+enable_ddos_ip_protection = true

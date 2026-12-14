@@ -1,0 +1,43 @@
+<!--
+  Copyright (c) Microsoft Corporation.
+  Licensed under the MIT License.
+
+  OPTIONAL API Management policy (scope: "All APIs", or a single API).
+
+  Rejects (403) any request that did not reach the gateway through a private
+  endpoint connection, i.e. any request that bypasses Application Gateway and its
+  WAF while API Management public network access is still enabled.
+
+  context.Request.PrivateEndpointConnection is null when the request does not come
+  from a private endpoint connection:
+  https://learn.microsoft.com/azure/api-management/api-management-policy-expressions
+
+  Notes:
+  - Apply it only once Application Gateway is serving production traffic (after the
+    DNS cutover), otherwise clients still using the public endpoint are rejected.
+  - It becomes redundant once public network access is disabled on the instance
+    (the platform then rejects public requests itself), but it is a useful
+    defense in depth and a way to observe residual direct calls first.
+  - Test in a non-production instance first.
+-->
+<policies>
+    <inbound>
+        <base />
+        <choose>
+            <when condition="@(context.Request.PrivateEndpointConnection == null)">
+                <return-response>
+                    <set-status code="403" reason="Forbidden" />
+                </return-response>
+            </when>
+        </choose>
+    </inbound>
+    <backend>
+        <base />
+    </backend>
+    <outbound>
+        <base />
+    </outbound>
+    <on-error>
+        <base />
+    </on-error>
+</policies>

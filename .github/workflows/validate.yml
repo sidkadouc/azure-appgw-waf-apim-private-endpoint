@@ -1,0 +1,85 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bicep:
+    name: Bicep build and lint
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/bicep
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Bicep CLI
+        run: |
+          az bicep install
+          az bicep version
+
+      # Linter rules set to "error" in bicepconfig.json fail the build.
+      - name: Build template
+        run: az bicep build --file main.bicep --stdout > /dev/null
+
+      - name: Lint template
+        run: az bicep lint --file main.bicep
+
+      - name: Build parameter files
+        run: |
+          for file in parameters/*.bicepparam; do
+            echo "::group::$file"
+            az bicep build-params --file "$file" --stdout > /dev/null
+            echo "::endgroup::"
+          done
+
+  terraform:
+    name: Terraform fmt and validate
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "^1.9"
+          terraform_wrapper: false
+
+      - name: terraform fmt
+        run: terraform fmt -check -recursive -diff
+
+      - name: terraform init (no backend)
+        run: terraform init -backend=false -input=false
+
+      - name: terraform validate
+        run: terraform validate -no-color
+
+  security-scan:
+    name: Checkov static analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Reports misconfigurations in Terraform and Bicep. Some findings are
+      # expected by design (for example the HTTP listener that only redirects to
+      # HTTPS); review them, then set soft_fail to false once your baseline and
+      # skip list are agreed.
+      - uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: infra
+          framework: terraform,bicep
+          quiet: true
+          soft_fail: true
