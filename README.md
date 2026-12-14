@@ -1,5 +1,7 @@
 # Azure Application Gateway WAF in front of an existing API Management through a private endpoint
 
+[Version française](README.fr.md)
+
 Infrastructure as code (Bicep **and** Terraform, functionally equivalent) that puts an
 **Azure Application Gateway WAF_v2** in front of an **existing Azure API Management instance in a
 classic tier** (Developer, Basic, Standard or Premium, not injected in a virtual network). The
@@ -414,7 +416,8 @@ No prices are listed here because they vary by region, agreement and over time; 
 │       └── terraform.tfvars.example
 ├── policies/restrict-to-private-endpoint.xml   # optional API Management policy
 ├── CODE_OF_CONDUCT.md  CONTRIBUTING.md  LICENSE  SECURITY.md  SUPPORT.md
-└── README.md
+├── README.md
+└── README.fr.md                     # French version
 ```
 
 Parameter names match between implementations (`camelCase` in Bicep, `snake_case` in Terraform),
