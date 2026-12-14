@@ -55,11 +55,11 @@ flowchart LR
 
     agw -->|"HTTPS 443, Host/SNI = API host name<br/>probe /status-0123456789abcdef"| pe
     pe -->|Private Link| apim["Existing API Management<br/>(classic tier, not VNet-injected)"]
-    agw -. resolves apim.azure-api.net .-> dns
-    uami -. Key Vault Secrets User .-> kv[("Existing Key Vault<br/>listener certificate")]
-    agw -. uses .-> uami
-    waf -. associated .-> agw
-    agw -. allLogs + AllMetrics .-> law[("Existing Log Analytics")]
+    agw -.->|"resolves apim.azure-api.net"| dns
+    uami -.->|"Key Vault Secrets User"| kv[("Existing Key Vault<br/>listener certificate")]
+    agw -.->|"uses"| uami
+    waf -.->|"associated"| agw
+    agw -.->|"allLogs + AllMetrics"| law[("Existing Log Analytics")]
     apim -->|"outbound unchanged<br/>(public outbound IP)"| backends([Backends])
 ```
 
